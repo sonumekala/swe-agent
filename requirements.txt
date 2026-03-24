@@ -1,0 +1,35 @@
+# Core
+fastapi==0.115.0
+uvicorn[standard]==0.30.6
+python-dotenv==1.0.1
+pydantic==2.8.2
+python-multipart==0.0.9
+
+# LangChain
+langchain==0.3.0
+langchain-anthropic==0.2.0
+langchain-community==0.3.0
+langchain-core==0.3.0
+
+# Vector Store & Embeddings
+chromadb==0.5.5
+sentence-transformers==3.0.1
+
+# Document Loaders
+pypdf==4.3.1
+docx2txt==0.8
+beautifulsoup4==4.12.3
+lxml==5.3.0
+
+# Confluence & Bitbucket REST clients
+requests==2.32.3
+atlassian-python-api==3.41.11
+
+# CLI
+rich==13.8.0
+click==8.1.7
+prompt_toolkit==3.0.47
+
+# Code formatting / output
+black==24.8.0
+langchain-openai==0.2.0

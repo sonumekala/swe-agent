@@ -1,0 +1,1219 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>Chase Dev Associate</title>
+<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@300;400;500;600;700&family=Syne:wght@700;800&display=swap" rel="stylesheet"/>
+<style>
+:root{
+  --bg:#080b10;--sur:#0e1117;--sur2:#141923;--pan:#1a2030;
+  --bdr:#1e2840;--bdr2:#263050;
+  --acc:#00c8ff;--acc2:#6a3de8;--grn:#00e5a0;--amb:#f5a623;--red:#ff4d6a;
+  --java:#f89820;--spring:#6db33f;
+  --tx:#d4dff0;--tx2:#7a8aaa;--tx3:#3a4a6a;
+  --mono:'JetBrains Mono',monospace;--disp:'Syne',sans-serif;
+}
+*{box-sizing:border-box;margin:0;padding:0;}
+html,body{height:100%;background:var(--bg);color:var(--tx);font-family:var(--mono);overflow:hidden;}
+
+/* ── TOPBAR ── */
+.topbar{height:50px;display:flex;align-items:center;justify-content:space-between;
+  padding:0 16px;background:var(--sur);border-bottom:1px solid var(--bdr);
+  flex-shrink:0;position:relative;z-index:50;}
+.topbar::after{content:'';position:absolute;bottom:0;left:0;right:0;height:1px;
+  background:linear-gradient(90deg,transparent,var(--acc),var(--acc2),transparent);opacity:.4;}
+.logo{display:flex;align-items:center;gap:10px;}
+.logo-mark{width:28px;height:28px;border-radius:6px;
+  background:linear-gradient(135deg,var(--acc),var(--acc2));
+  display:flex;align-items:center;justify-content:center;
+  font-family:var(--disp);font-size:12px;font-weight:800;color:#fff;}
+.logo-text{font-family:var(--disp);font-size:14px;font-weight:800;letter-spacing:.15em;}
+.logo-sub{font-size:8px;color:var(--tx3);letter-spacing:.06em;}
+.top-mid{display:flex;gap:5px;}
+.badge{padding:2px 7px;border-radius:3px;font-size:9px;font-weight:600;border:1px solid;}
+.bj{color:var(--java);border-color:rgba(248,152,32,.3);background:rgba(248,152,32,.08);}
+.bs{color:var(--spring);border-color:rgba(109,179,63,.3);background:rgba(109,179,63,.08);}
+.bp{color:#5b9bd5;border-color:rgba(55,118,171,.3);background:rgba(55,118,171,.1);}
+.ba{color:var(--amb);border-color:rgba(245,166,35,.3);background:rgba(245,166,35,.08);}
+.top-right{display:flex;align-items:center;gap:8px;}
+.spill{display:flex;align-items:center;gap:5px;padding:3px 9px;border-radius:20px;
+  background:rgba(0,229,160,.08);border:1px solid rgba(0,229,160,.2);font-size:9px;color:var(--grn);}
+.sdot{width:5px;height:5px;border-radius:50%;background:var(--grn);animation:blink 2s infinite;}
+@keyframes blink{0%,100%{opacity:1;}50%{opacity:.3;}}
+.top-btn{padding:4px 10px;border-radius:5px;border:1px solid var(--bdr2);background:transparent;
+  cursor:pointer;font-family:var(--mono);font-size:10px;color:var(--tx2);transition:all .15s;}
+.top-btn:hover{border-color:var(--acc);color:var(--acc);}
+.top-btn.active{border-color:var(--acc);color:var(--acc);background:rgba(0,200,255,.06);}
+
+/* ── ROOT LAYOUT ── */
+.root{display:flex;height:calc(100vh - 50px);overflow:hidden;position:relative;}
+
+/* ── PANE BASE ── */
+.pane{display:flex;flex-direction:column;overflow:hidden;min-width:0;min-height:0;}
+.pane-hidden{display:none!important;}
+
+/* ── DRAG HANDLE ── */
+.drag-h{
+  width:6px;flex-shrink:0;cursor:col-resize;background:var(--bdr);
+  position:relative;transition:background .15s;z-index:20;user-select:none;
+}
+.drag-h:hover,.drag-h.active{background:var(--acc);}
+.drag-h::before{
+  content:'';position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);
+  width:2px;height:30px;border-radius:1px;background:var(--tx3);opacity:.5;transition:background .15s;
+}
+.drag-h:hover::before,.drag-h.active::before{background:var(--acc);}
+
+/* ── LEFT PANE (Spec Builder) ── */
+.left-pane{background:var(--sur);border-right:1px solid var(--bdr);}
+.pane-header{
+  height:36px;display:flex;align-items:center;justify-content:space-between;
+  padding:0 12px;background:var(--sur2);border-bottom:1px solid var(--bdr);flex-shrink:0;
+}
+.pane-title{font-size:9px;font-weight:700;letter-spacing:.18em;text-transform:uppercase;color:var(--tx3);}
+.pane-actions{display:flex;gap:4px;}
+.ph-btn{padding:2px 7px;border-radius:4px;border:1px solid var(--bdr2);background:transparent;
+  cursor:pointer;font-family:var(--mono);font-size:9px;color:var(--tx2);transition:all .15s;}
+.ph-btn:hover{border-color:var(--acc);color:var(--acc);}
+.ph-btn.primary{border-color:var(--acc);color:var(--acc);background:rgba(0,200,255,.08);}
+.ph-btn.danger{border-color:rgba(255,77,106,.3);color:var(--red);}
+.ph-btn.danger:hover{background:rgba(255,77,106,.1);}
+
+/* spec form */
+.spec-form{flex:1;overflow-y:auto;padding:10px;}
+.spec-form::-webkit-scrollbar{width:3px;}
+.spec-form::-webkit-scrollbar-thumb{background:var(--bdr2);}
+.sf-section{margin-bottom:12px;}
+.sf-title{
+  font-size:9px;font-weight:700;letter-spacing:.15em;text-transform:uppercase;
+  color:var(--acc2);margin-bottom:7px;display:flex;align-items:center;gap:6px;cursor:pointer;
+  user-select:none;
+}
+.sf-title::after{content:'▾';font-size:10px;margin-left:auto;transition:transform .2s;}
+.sf-section.collapsed .sf-title::after{transform:rotate(-90deg);}
+.sf-body{display:flex;flex-direction:column;gap:5px;}
+.sf-section.collapsed .sf-body{display:none;}
+.sf-row{display:flex;flex-direction:column;gap:3px;}
+.sf-label{font-size:9px;color:var(--tx3);letter-spacing:.06em;}
+.sf-inp,.sf-sel,.sf-ta{
+  width:100%;padding:5px 8px;border-radius:5px;
+  background:var(--sur2);border:1px solid var(--bdr2);
+  color:var(--tx);font-family:var(--mono);font-size:10px;
+  outline:none;transition:border-color .2s;
+}
+.sf-inp:focus,.sf-sel:focus,.sf-ta:focus{border-color:var(--acc2);}
+.sf-inp::placeholder,.sf-ta::placeholder{color:var(--tx3);}
+.sf-ta{resize:vertical;min-height:52px;line-height:1.5;}
+.sf-sel{cursor:pointer;}
+.sf-2col{display:grid;grid-template-columns:1fr 1fr;gap:5px;}
+.sf-3col{display:grid;grid-template-columns:1fr 1fr 1fr;gap:4px;}
+
+/* dynamic list (endpoints, DTOs, SQLs) */
+.dyn-list{display:flex;flex-direction:column;gap:4px;}
+.dyn-item{
+  background:var(--sur2);border:1px solid var(--bdr);border-radius:6px;
+  padding:7px 8px;position:relative;
+}
+.dyn-item-header{display:flex;align-items:center;gap:6px;margin-bottom:5px;}
+.dyn-tag{
+  padding:1px 6px;border-radius:3px;font-size:8px;font-weight:700;
+  letter-spacing:.06em;background:var(--pan);color:var(--acc);border:1px solid var(--bdr2);
+}
+.dyn-tag.get{color:var(--grn);border-color:rgba(0,229,160,.3);}
+.dyn-tag.post{color:var(--acc);border-color:rgba(0,200,255,.3);}
+.dyn-tag.put{color:var(--amb);border-color:rgba(245,166,35,.3);}
+.dyn-tag.delete{color:var(--red);border-color:rgba(255,77,106,.3);}
+.dyn-tag.patch{color:#b48eff;border-color:rgba(180,142,255,.3);}
+.dyn-remove{
+  margin-left:auto;background:none;border:none;color:var(--tx3);
+  cursor:pointer;font-size:11px;padding:1px 4px;border-radius:3px;
+}
+.dyn-remove:hover{color:var(--red);background:rgba(255,77,106,.1);}
+.add-btn{
+  width:100%;padding:5px;border-radius:5px;border:1px dashed var(--bdr2);
+  background:transparent;cursor:pointer;font-family:var(--mono);font-size:10px;
+  color:var(--tx3);transition:all .15s;margin-top:4px;
+}
+.add-btn:hover{border-color:var(--acc2);color:var(--acc2);}
+
+/* checkboxes */
+.cb-grid{display:grid;grid-template-columns:1fr 1fr;gap:4px;}
+.cb-item{
+  display:flex;align-items:center;gap:5px;padding:4px 7px;border-radius:4px;
+  border:1px solid var(--bdr);background:var(--sur2);cursor:pointer;
+  font-size:9.5px;color:var(--tx2);transition:all .15s;user-select:none;
+}
+.cb-item input{accent-color:var(--acc2);width:11px;height:11px;cursor:pointer;}
+.cb-item.on{border-color:var(--acc2);background:rgba(106,61,232,.1);color:var(--tx);}
+
+/* sessions strip */
+.sess-strip{padding:6px 10px;border-bottom:1px solid var(--bdr);display:flex;gap:4px;flex-wrap:wrap;}
+.sess-pill{padding:3px 9px;border-radius:12px;font-size:9px;cursor:pointer;
+  border:1px solid var(--bdr);background:var(--sur2);color:var(--tx3);transition:all .15s;white-space:nowrap;}
+.sess-pill:hover{border-color:var(--acc);color:var(--acc);}
+.sess-pill.active{border-color:var(--acc);color:var(--acc);background:rgba(0,200,255,.06);}
+.sess-new{padding:3px 7px;border-radius:12px;font-size:9px;cursor:pointer;
+  border:1px dashed var(--bdr2);background:transparent;color:var(--tx3);
+  font-family:var(--mono);transition:all .15s;}
+.sess-new:hover{border-color:var(--grn);color:var(--grn);}
+
+/* ── MIDDLE PANE (Chat) ── */
+.mid-pane{background:var(--bg);}
+.messages{flex:1;overflow-y:auto;padding:16px 18px;display:flex;flex-direction:column;gap:16px;scroll-behavior:smooth;}
+.messages::-webkit-scrollbar{width:3px;}
+.messages::-webkit-scrollbar-thumb{background:var(--bdr2);}
+.welcome{display:flex;flex-direction:column;align-items:center;justify-content:center;
+  flex:1;text-align:center;padding:20px;animation:fadeUp .6s ease both;}
+@keyframes fadeUp{from{opacity:0;transform:translateY(20px);}to{opacity:1;transform:none;}}
+.welcome-icon{width:56px;height:56px;border-radius:16px;
+  background:linear-gradient(135deg,rgba(0,200,255,.12),rgba(106,61,232,.12));
+  border:1px solid rgba(0,200,255,.18);display:flex;align-items:center;justify-content:center;
+  font-size:26px;margin-bottom:14px;animation:float 5s ease-in-out infinite;}
+@keyframes float{0%,100%{transform:translateY(0);}50%{transform:translateY(-6px);}}
+.welcome h2{font-family:var(--disp);font-size:20px;font-weight:800;margin-bottom:6px;}
+.welcome p{font-size:10.5px;color:var(--tx2);max-width:300px;line-height:1.8;}
+.chips{display:flex;flex-wrap:wrap;gap:5px;justify-content:center;margin-top:14px;}
+.chip{padding:4px 11px;border-radius:16px;font-size:10px;border:1px solid var(--bdr2);
+  background:var(--sur);color:var(--tx2);cursor:pointer;transition:all .2s;}
+.chip:hover{border-color:var(--acc);color:var(--acc);}
+
+/* messages */
+.msg{display:flex;flex-direction:column;gap:4px;animation:fadeUp .25s ease both;}
+.msg-hdr{display:flex;align-items:center;gap:6px;font-size:9px;color:var(--tx3);}
+.av{width:18px;height:18px;border-radius:4px;display:flex;align-items:center;justify-content:center;font-size:9px;font-weight:700;flex-shrink:0;}
+.av-u{background:rgba(0,200,255,.12);color:var(--acc);border:1px solid rgba(0,200,255,.2);}
+.av-a{background:linear-gradient(135deg,var(--acc),var(--acc2));color:#fff;}
+.msg-name{font-weight:700;letter-spacing:.05em;}
+.msg-body{padding:9px 13px;border-radius:9px;font-size:11px;line-height:1.8;user-select:text;}
+.msg-body.user{background:rgba(0,200,255,.06);border:1px solid rgba(0,200,255,.13);margin-left:23px;border-radius:9px 9px 2px 9px;}
+.msg-body.agent{background:var(--sur);border:1px solid var(--bdr);margin-right:23px;border-radius:9px 9px 9px 2px;}
+.msg-body code{font-family:var(--mono);background:var(--pan);border-radius:3px;padding:1px 4px;font-size:10px;color:var(--acc);}
+.msg-body pre{background:var(--pan);border:1px solid var(--bdr);border-radius:6px;padding:10px;margin:7px 0;overflow-x:auto;}
+.msg-body pre code{background:none;padding:0;color:#a8d8b9;font-size:10px;}
+.msg-body strong{color:var(--acc);}
+.msg-body h3{color:var(--acc);font-family:var(--disp);margin:8px 0 4px;}
+.msg-body li{color:var(--tx2);margin:2px 0;}
+.tool-strip{margin:2px 23px;padding:5px 9px;border-radius:5px;
+  background:rgba(106,61,232,.06);border:1px solid rgba(106,61,232,.13);
+  font-size:9.5px;color:var(--tx2);display:flex;flex-direction:column;gap:2px;}
+.tool-line{display:flex;gap:5px;}
+.ticon{color:var(--acc2);flex-shrink:0;}
+.typing{display:flex;align-items:center;gap:7px;padding:8px 12px;border-radius:9px;
+  background:var(--sur);border:1px solid var(--bdr);width:fit-content;}
+.tdots{display:flex;gap:3px;}
+.td{width:5px;height:5px;border-radius:50%;background:var(--acc2);animation:tb 1.2s ease infinite;}
+.td:nth-child(2){animation-delay:.2s;}.td:nth-child(3){animation-delay:.4s;}
+@keyframes tb{0%,80%,100%{transform:translateY(0);opacity:.4;}40%{transform:translateY(-5px);opacity:1;}}
+.warn-bar{margin:4px 23px;padding:5px 10px;border-radius:5px;
+  background:rgba(245,166,35,.1);border:1px solid rgba(245,166,35,.3);
+  color:var(--amb);font-size:9.5px;}
+
+/* input */
+.input-wrap{padding:9px 14px 12px;border-top:1px solid var(--bdr);
+  background:linear-gradient(to top,var(--bg) 85%,transparent);flex-shrink:0;}
+.input-row{display:flex;align-items:flex-end;gap:6px;
+  background:var(--sur);border:1px solid var(--bdr2);border-radius:10px;padding:7px 10px;transition:border-color .2s;}
+.input-row:focus-within{border-color:rgba(0,200,255,.4);}
+textarea{flex:1;background:none;border:none;outline:none;resize:none;
+  font-family:var(--mono);font-size:11px;color:var(--tx);line-height:1.6;
+  max-height:140px;min-height:20px;user-select:text;}
+textarea::placeholder{color:var(--tx3);}
+.send-btn{width:30px;height:30px;border-radius:6px;border:none;flex-shrink:0;
+  background:linear-gradient(135deg,var(--acc),var(--acc2));cursor:pointer;font-size:11px;transition:all .2s;}
+.send-btn:hover{transform:scale(1.08);}
+.send-btn:disabled{opacity:.4;cursor:not-allowed;transform:none;}
+.stop-btn{padding:0 10px;height:30px;border-radius:6px;border:1px solid rgba(255,77,106,.4);
+  background:rgba(255,77,106,.1);color:var(--red);font-family:var(--mono);font-size:9px;font-weight:700;
+  cursor:pointer;display:none;flex-shrink:0;letter-spacing:.04em;transition:all .2s;}
+.stop-btn:hover{background:rgba(255,77,106,.2);}
+.hint{font-size:8.5px;color:var(--tx3);margin-top:4px;padding:0 2px;}
+
+/* floating stop */
+.stop-float{
+  display:none;position:fixed;bottom:70px;left:50%;transform:translateX(-50%);z-index:9999;
+  padding:9px 22px;border-radius:9px;background:rgba(255,77,106,.18);
+  border:1.5px solid var(--red);backdrop-filter:blur(8px);cursor:pointer;
+  font-family:var(--mono);font-size:12px;font-weight:700;color:var(--red);
+  letter-spacing:.08em;animation:pstop 1.5s ease infinite;
+}
+.stop-float.on{display:block;}
+.stop-float:hover{background:rgba(255,77,106,.3);}
+@keyframes pstop{0%,100%{box-shadow:0 4px 20px rgba(255,77,106,.2);}50%{box-shadow:0 4px 30px rgba(255,77,106,.5);}}
+
+/* ── RIGHT PANE (IDE) ── */
+.right-pane{background:var(--sur);}
+.ide-bar{height:36px;display:flex;align-items:center;gap:5px;padding:0 10px;
+  background:var(--sur2);border-bottom:1px solid var(--bdr);flex-shrink:0;}
+.ide-title{font-size:9px;font-weight:700;letter-spacing:.18em;text-transform:uppercase;color:var(--tx3);}
+.ide-sp{flex:1;}
+.ide-btn{padding:3px 8px;border-radius:4px;border:1px solid var(--bdr2);background:transparent;
+  cursor:pointer;font-family:var(--mono);font-size:9px;color:var(--tx2);transition:all .15s;white-space:nowrap;}
+.ide-btn:hover{border-color:var(--acc);color:var(--acc);}
+.ide-btn.red{border-color:rgba(255,77,106,.3);color:var(--red);}
+.ide-btn.red:hover{background:rgba(255,77,106,.1);}
+
+.ide-body{display:flex;flex:1;overflow:hidden;}
+.tree-drag{width:4px;flex-shrink:0;background:var(--bdr);cursor:col-resize;transition:background .15s;}
+.tree-drag:hover,.tree-drag.active{background:var(--acc2);}
+
+/* file tree */
+.ftree{flex-shrink:0;border-right:1px solid var(--bdr);overflow-y:auto;background:var(--sur);transition:width .15s;}
+.ftree::-webkit-scrollbar{width:2px;}
+.ftree::-webkit-scrollbar-thumb{background:var(--bdr2);}
+.ftree-hdr{display:flex;align-items:center;justify-content:space-between;
+  padding:6px 9px 4px;font-size:8px;font-weight:700;letter-spacing:.15em;color:var(--tx3);text-transform:uppercase;}
+.ftree-btn{background:none;border:none;color:var(--tx3);cursor:pointer;font-size:9px;padding:1px 3px;border-radius:2px;}
+.ftree-btn:hover{color:var(--acc);}
+.tf{display:flex;flex-direction:column;}
+.tf-flabel{display:flex;align-items:center;gap:4px;padding:3px 9px;cursor:pointer;
+  color:var(--tx2);font-size:10px;transition:background .1s;white-space:nowrap;overflow:hidden;}
+.tf-flabel:hover{background:rgba(255,255,255,.04);color:var(--tx);}
+.tf-arr{font-size:8px;transition:transform .15s;flex-shrink:0;}
+.tf.open>.tf-flabel .tf-arr{transform:rotate(90deg);}
+.tf-ch{display:none;padding-left:11px;}
+.tf.open>.tf-ch{display:flex;flex-direction:column;}
+.tfile{display:flex;align-items:center;gap:5px;padding:3px 9px;cursor:pointer;
+  color:var(--tx2);font-size:10px;border-left:2px solid transparent;transition:all .1s;
+  white-space:nowrap;overflow:hidden;}
+.tfile:hover{background:rgba(255,255,255,.04);color:var(--tx);}
+.tfile.on{color:var(--acc);border-left-color:var(--acc);background:rgba(0,200,255,.06);}
+.tdot{width:5px;height:5px;border-radius:1px;flex-shrink:0;}
+.dj{background:var(--java);}.dp{background:#5b9bd5;}.dx{background:var(--acc);}
+.dy{background:var(--amb);}.dm{background:var(--grn);}.ds{background:var(--acc2);}.dd{background:var(--tx3);}
+
+/* code editor */
+.code-ed{display:flex;flex-direction:column;overflow:hidden;flex:1;min-width:0;}
+.code-bc{display:flex;align-items:center;gap:4px;padding:4px 9px;
+  border-bottom:1px solid var(--bdr);background:var(--sur2);font-size:9px;
+  color:var(--tx3);flex-shrink:0;min-height:28px;overflow:hidden;}
+.bc-sp{flex:1;}
+.bc-btns{display:flex;gap:3px;flex-shrink:0;}
+.bc-btn{padding:2px 7px;border-radius:3px;border:1px solid var(--bdr2);background:transparent;
+  cursor:pointer;font-family:var(--mono);font-size:9px;color:var(--tx2);transition:all .15s;}
+.bc-btn:hover{border-color:var(--acc);color:var(--acc);}
+.code-scroll{
+  flex:1;overflow:auto;
+  display:grid;
+  grid-template-columns:42px 1fr;   /* line nums fixed | code fills rest */
+  grid-template-rows:1fr;
+  align-items:start;
+}
+.code-scroll::-webkit-scrollbar{width:5px;height:5px;}
+.code-scroll::-webkit-scrollbar-thumb{background:var(--bdr2);border-radius:2px;}
+.lnums{
+  padding:14px 8px 14px 0;text-align:right;font-size:11px;line-height:1.65;
+  color:var(--tx3);background:var(--sur2);border-right:1px solid var(--bdr);
+  user-select:none;width:42px;box-sizing:border-box;
+  /* stay sticky on horizontal scroll */
+  position:sticky;left:0;z-index:1;
+}
+.cpre{padding:14px 16px;font-size:11px;line-height:1.65;white-space:pre;color:#a8d8b9;user-select:text;tab-size:2;box-sizing:border-box;min-width:100%;width:max-content;}
+.no-file{display:flex;flex-direction:column;align-items:center;justify-content:center;
+  width:100%;color:var(--tx3);font-size:10px;text-align:center;gap:8px;}
+</style>
+</head>
+<body>
+
+<!-- TOPBAR -->
+<header class="topbar">
+  <div class="logo">
+    <div class="logo-mark">C</div>
+    <div><div class="logo-text">Chase Dev Associate</div><div class="logo-sub">AI SOFTWARE ENGINEER · JPMC</div></div>
+  </div>
+  <div class="top-mid">
+    <span class="badge bj">Java 17</span>
+    <span class="badge bs">Spring Boot</span>
+    <span class="badge bp">Python</span>
+    <span class="badge ba">AWS</span>
+  </div>
+  <div class="top-right">
+    <button class="top-btn active" id="btnSpec" onclick="togglePane('left')">◧ Spec</button>
+    <button class="top-btn active" id="btnChat" onclick="togglePane('mid')">💬 Chat</button>
+    <button class="top-btn" id="btnIDE" onclick="togglePane('right')">⌨ IDE</button>
+    <div class="spill"><div class="sdot" id="sdot"></div><span id="stxt">Connecting...</span></div>
+  </div>
+</header>
+
+<!-- ROOT -->
+<div class="root" id="root">
+
+  <!-- LEFT: SPEC BUILDER -->
+  <div class="pane left-pane" id="leftPane" style="width:320px;">
+    <div class="pane-header">
+      <span class="pane-title">Project Spec</span>
+      <div class="pane-actions">
+        <button class="ph-btn primary" onclick="sendSpec()">⚡ Generate</button>
+        <button class="ph-btn" onclick="clearSpec()">↺ Reset</button>
+      </div>
+    </div>
+    <div class="sess-strip" id="sessStrip">
+      <button class="sess-new" onclick="newSession()">＋ Session</button>
+    </div>
+    <div class="spec-form" id="specForm">
+
+      <!-- Project -->
+      <div class="sf-section" id="sec-project">
+        <div class="sf-title" onclick="toggleSec('project')">Project Setup</div>
+        <div class="sf-body">
+          <div class="sf-row"><div class="sf-label">Service Name</div>
+            <input class="sf-inp" id="projName" placeholder="payment-service"/></div>
+          <div class="sf-2col">
+            <div class="sf-row"><div class="sf-label">Language</div>
+              <select class="sf-sel" id="selLang">
+                <option value="java">Java 17</option>
+                <option value="python">Python 3.13</option>
+                <option value="typescript">TypeScript</option>
+              </select></div>
+            <div class="sf-row"><div class="sf-label">Framework</div>
+              <select class="sf-sel" id="selFW">
+                <option value="spring-boot">Spring Boot 3.x</option>
+                <option value="fastapi">FastAPI</option>
+                <option value="react">React 18</option>
+                <option value="angular">Angular 16</option>
+              </select></div>
+          </div>
+          <div class="sf-2col">
+            <div class="sf-row"><div class="sf-label">Container</div>
+              <select class="sf-sel" id="selContainer">
+                <option value="kubernetes">Kubernetes+Helm</option>
+                <option value="docker">Docker only</option>
+                <option value="ecs">AWS ECS Fargate</option>
+                <option value="openshift">OpenShift</option>
+                <option value="none">None</option>
+              </select></div>
+            <div class="sf-row"><div class="sf-label">Events</div>
+              <select class="sf-sel" id="selEvents">
+                <option value="kafka">Apache Kafka</option>
+                <option value="sqs-sns">AWS SQS/SNS</option>
+                <option value="eventbridge">EventBridge</option>
+                <option value="none">None</option>
+              </select></div>
+          </div>
+          <div class="sf-row"><div class="sf-label">Base Package</div>
+            <input class="sf-inp" id="basePkg" placeholder="com.jpmc.payment"/></div>
+          <div class="sf-row"><div class="sf-label">Description</div>
+            <textarea class="sf-ta" id="projDesc" placeholder="Handles payment processing for retail banking..." style="min-height:44px;"></textarea></div>
+        </div>
+      </div>
+
+      <!-- Swagger Import -->
+      <div class="sf-section" id="sec-swaggerimport">
+        <div class="sf-title" onclick="toggleSec('swaggerimport')">Import Swagger / OpenAPI Spec</div>
+        <div class="sf-body">
+          <div class="sf-row">
+            <div class="sf-label">Upload swagger.json or openapi.yaml</div>
+            <input type="file" id="swaggerFile" accept=".json,.yaml,.yml"
+              style="width:100%;padding:5px 8px;border-radius:5px;background:var(--sur2);
+                border:1px solid var(--bdr2);color:var(--tx2);font-family:var(--mono);
+                font-size:10px;cursor:pointer;"
+              onchange="loadSwaggerFile(this)"/>
+          </div>
+          <div class="sf-row" style="margin-top:6px;">
+            <div class="sf-label">— or paste JSON / YAML directly —</div>
+            <textarea class="sf-ta" id="swaggerPaste" style="min-height:80px;font-size:9.5px;"
+              placeholder='{"openapi":"3.0.0","info":{"title":"Payment API","version":"1.0"},"paths":{"/payments":{"post":{"summary":"Create payment",...}}}}'></textarea>
+          </div>
+          <button class="build-btn" style="margin-top:6px;background:linear-gradient(135deg,#0f6e56,#1d9e75);"
+            onclick="generateFromSwagger()">⚡ Generate from Swagger Spec</button>
+          <div style="font-size:9px;color:var(--tx3);margin-top:5px;line-height:1.6;">
+            <strong style="color:var(--amb);">Optional</strong> — if provided, DEV generates the service
+            directly from the spec. Leave blank to use the Endpoint section below instead.
+          </div>
+        </div>
+      </div>
+
+      <!-- Database -->
+      <div class="sf-section" id="sec-db">
+        <div class="sf-title" onclick="toggleSec('db')">Database</div>
+        <div class="sf-body">
+          <div class="sf-2col">
+            <div class="sf-row"><div class="sf-label">Database</div>
+              <select class="sf-sel" id="selDB">
+                <option value="postgresql">PostgreSQL</option>
+                <option value="oracle">Oracle DB</option>
+                <option value="mysql">MySQL</option>
+                <option value="dynamodb">DynamoDB</option>
+                <option value="mongodb">MongoDB</option>
+                <option value="redis">Redis</option>
+                <option value="none">None</option>
+              </select></div>
+            <div class="sf-row"><div class="sf-label">Liquibase</div>
+              <select class="sf-sel" id="selLiquibase">
+                <option value="yes">Yes — Liquibase migrations</option>
+                <option value="flyway">Flyway instead</option>
+                <option value="no">No migrations</option>
+              </select></div>
+          </div>
+          <div class="sf-row"><div class="sf-label">Schema / Table Notes</div>
+            <textarea class="sf-ta" id="dbSchema" placeholder="e.g. payments table: id UUID PK, amount DECIMAL, status ENUM(PENDING,COMPLETE,FAILED), created_at TIMESTAMP"></textarea></div>
+        </div>
+      </div>
+
+      <!-- Entities / DTOs -->
+      <div class="sf-section" id="sec-dto">
+        <div class="sf-title" onclick="toggleSec('dto')">Entities &amp; DTOs</div>
+        <div class="sf-body">
+          <div class="sf-row"><div class="sf-label">Entities &amp; their fields</div>
+            <textarea class="sf-ta" id="entitiesSpec" placeholder="Payment: id(UUID), fromAccount(String), toAccount(String), amount(BigDecimal), currency(String), status(Enum: PENDING|COMPLETE|FAILED), createdAt(Instant)&#10;&#10;Account: id(UUID), ownerId(String), balance(BigDecimal)"></textarea></div>
+          <div class="sf-row"><div class="sf-label">Request DTOs</div>
+            <textarea class="sf-ta" id="requestDTOs" placeholder="CreatePaymentRequest: fromAccountId, toAccountId, amount, currency, reference(optional)"></textarea></div>
+          <div class="sf-row"><div class="sf-label">Response DTOs</div>
+            <textarea class="sf-ta" id="responseDTOs" placeholder="PaymentResponse: paymentId, status, createdAt&#10;PaymentListResponse: items(List), totalCount, page, size"></textarea></div>
+        </div>
+      </div>
+
+      <!-- Endpoints -->
+      <div class="sf-section" id="sec-endpoints">
+        <div class="sf-title" onclick="toggleSec('endpoints')">REST Endpoints</div>
+        <div class="sf-body">
+          <div class="dyn-list" id="endpointList"></div>
+          <button class="add-btn" onclick="addEndpoint()">＋ Add Endpoint</button>
+        </div>
+      </div>
+
+      <!-- SQL Queries -->
+      <div class="sf-section" id="sec-sql">
+        <div class="sf-title" onclick="toggleSec('sql')">Custom SQL / Queries</div>
+        <div class="sf-body">
+          <div class="dyn-list" id="sqlList"></div>
+          <button class="add-btn" onclick="addSQL()">＋ Add Custom Query</button>
+        </div>
+      </div>
+
+      <!-- Security -->
+      <div class="sf-section" id="sec-security">
+        <div class="sf-title" onclick="toggleSec('security')">Security Config</div>
+        <div class="sf-body">
+          <div class="sf-row"><div class="sf-label">Auth Type</div>
+            <select class="sf-sel" id="selAuth">
+              <option value="oauth2-jwt">OAuth2 + JWT</option>
+              <option value="basic">Basic Auth</option>
+              <option value="api-key">API Key</option>
+              <option value="none">None / Open</option>
+            </select></div>
+          <div class="sf-row"><div class="sf-label">Protected endpoints (comma-separated or "all")</div>
+            <input class="sf-inp" id="secEndpoints" placeholder="all  or  /api/v1/payments, /api/v1/accounts"/></div>
+          <div class="sf-row"><div class="sf-label">Roles / Scopes</div>
+            <input class="sf-inp" id="secRoles" placeholder="ROLE_USER, ROLE_ADMIN  or  payments:read, payments:write"/></div>
+        </div>
+      </div>
+
+      <!-- Exception Handling -->
+      <div class="sf-section" id="sec-exceptions">
+        <div class="sf-title" onclick="toggleSec('exceptions')">Exception Handling</div>
+        <div class="sf-body">
+          <div class="sf-row"><div class="sf-label">Custom Exceptions</div>
+            <textarea class="sf-ta" id="customExceptions" placeholder="PaymentNotFoundException: 404, Payment not found&#10;InsufficientFundsException: 422, Insufficient account balance&#10;DuplicatePaymentException: 409, Idempotency key already used"></textarea></div>
+          <div class="sf-row"><div class="sf-label">Error Response Format</div>
+            <select class="sf-sel" id="selErrFormat">
+              <option value="jpmc-standard">JPMC Standard (type, message, traceId, timestamp)</option>
+              <option value="rfc7807">RFC 7807 Problem Details</option>
+              <option value="custom">Custom (describe below)</option>
+            </select></div>
+        </div>
+      </div>
+
+      <!-- Swagger -->
+      <div class="sf-section" id="sec-swagger">
+        <div class="sf-title" onclick="toggleSec('swagger')">Swagger / OpenAPI</div>
+        <div class="sf-body">
+          <div class="sf-row"><div class="sf-label">Include Swagger UI</div>
+            <select class="sf-sel" id="selSwagger">
+              <option value="yes">Yes — springdoc-openapi + Swagger UI</option>
+              <option value="annotations">Annotations only (no UI)</option>
+              <option value="no">No</option>
+            </select></div>
+          <div class="sf-row"><div class="sf-label">API Title</div>
+            <input class="sf-inp" id="swaggerTitle" placeholder="Payment Service API"/></div>
+          <div class="sf-row"><div class="sf-label">API Version</div>
+            <input class="sf-inp" id="swaggerVersion" placeholder="v1.0"/></div>
+          <div class="sf-row"><div class="sf-label">Contact / Team</div>
+            <input class="sf-inp" id="swaggerContact" placeholder="JPMC Payments Team"/></div>
+        </div>
+      </div>
+
+      <!-- Generate Options -->
+      <div class="sf-section" id="sec-gen">
+        <div class="sf-title" onclick="toggleSec('gen')">Generate Components</div>
+        <div class="sf-body">
+          <div class="cb-grid" id="genGrid">
+            <label class="cb-item on" onclick="toggleCB(this)"><input type="checkbox" checked value="src"> Source Code</label>
+            <label class="cb-item on" onclick="toggleCB(this)"><input type="checkbox" checked value="dao"> DAO / Repository</label>
+            <label class="cb-item on" onclick="toggleCB(this)"><input type="checkbox" checked value="dto"> DTOs / Models</label>
+            <label class="cb-item on" onclick="toggleCB(this)"><input type="checkbox" checked value="exceptions"> Exception Handling</label>
+            <label class="cb-item on" onclick="toggleCB(this)"><input type="checkbox" checked value="security"> Security Config</label>
+            <label class="cb-item on" onclick="toggleCB(this)"><input type="checkbox" checked value="swagger"> Swagger/OpenAPI</label>
+            <label class="cb-item on" onclick="toggleCB(this)"><input type="checkbox" checked value="liquibase"> DB Migrations</label>
+            <label class="cb-item on" onclick="toggleCB(this)"><input type="checkbox" checked value="tests"> Unit Tests</label>
+            <label class="cb-item" onclick="toggleCB(this)"><input type="checkbox" value="integration"> Integration Tests</label>
+            <label class="cb-item on" onclick="toggleCB(this)"><input type="checkbox" checked value="config"> Config / YAML</label>
+            <label class="cb-item on" onclick="toggleCB(this)"><input type="checkbox" checked value="docker"> Dockerfile</label>
+            <label class="cb-item" onclick="toggleCB(this)"><input type="checkbox" value="helm"> Helm Chart</label>
+            <label class="cb-item" onclick="toggleCB(this)"><input type="checkbox" value="cicd"> CI/CD Pipeline</label>
+            <label class="cb-item" onclick="toggleCB(this)"><input type="checkbox" value="readme"> README.md</label>
+          </div>
+          <div style="display:flex;gap:8px;margin-top:5px;">
+            <span style="font-size:9px;color:var(--acc2);cursor:pointer;text-decoration:underline;" onclick="selAll(true)">Select all</span>
+            <span style="font-size:9px;color:var(--tx3);">·</span>
+            <span style="font-size:9px;color:var(--tx3);cursor:pointer;text-decoration:underline;" onclick="selAll(false)">Clear all</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Additional Notes -->
+      <div class="sf-section" id="sec-notes">
+        <div class="sf-title" onclick="toggleSec('notes')">Additional Notes</div>
+        <div class="sf-body">
+          <textarea class="sf-ta" id="addNotes" style="min-height:60px;" placeholder="Any extra instructions, JPMC-specific requirements, Confluence page URLs, Bitbucket repos to reference..."></textarea>
+        </div>
+      </div>
+
+    </div>
+  </div>
+
+  <!-- DRAG: left ↔ mid -->
+  <div class="drag-h" id="dragLM" data-drag="lm"></div>
+
+  <!-- MIDDLE: CHAT -->
+  <div class="pane mid-pane" id="midPane" style="flex:1;">
+    <div class="pane-header">
+      <span class="pane-title">Chat — DEV</span>
+      <div class="pane-actions">
+        <button class="ph-btn" onclick="clearChat()">↺ Clear</button>
+      </div>
+    </div>
+    <div class="messages" id="messages">
+      <div class="welcome" id="welcome">
+        <div class="welcome-icon">🏦</div>
+        <h2>Chase Dev Associate</h2>
+        <p>Fill the Spec panel on the left and click <strong>⚡ Generate</strong> — or chat directly below.</p>
+        <div class="chips">
+          <span class="chip" onclick="sq('Search Confluence for Payment API spec and implement it')">🔍 From Confluence</span>
+          <span class="chip" onclick="sq('Browse account-service repo and learn JPMC patterns')">🧠 Learn from Bitbucket</span>
+          <span class="chip" onclick="sq('Show me all JPMC frameworks you have learned')">📚 Knowledge Base</span>
+        </div>
+      </div>
+    </div>
+    <div class="input-wrap">
+      <div class="input-row">
+        <textarea id="msgInput" rows="1" placeholder="Chat with DEV, or use the Spec panel →" onkeydown="handleKey(event)" oninput="autoR(this)"></textarea>
+        <button class="stop-btn" id="stopBtn" onclick="stopNow()">⏹ Stop</button>
+        <button class="send-btn" id="sendBtn" onclick="sendMsg()">➤</button>
+      </div>
+      <div class="hint">Enter = send · Shift+Enter = newline · Drag ⋮ dividers to resize panes</div>
+    </div>
+  </div>
+
+  <!-- DRAG: mid ↔ right -->
+  <div class="drag-h" id="dragMR" data-drag="mr"></div>
+
+  <!-- RIGHT: IDE -->
+  <div class="pane right-pane pane-hidden" id="rightPane" style="width:480px;">
+    <div class="ide-bar">
+      <span class="ide-title">Explorer</span>
+      <div class="ide-sp"></div>
+      <button class="ide-btn" onclick="dlAll()">⬇ All</button>
+      <button class="ide-btn" id="treeBtn" onclick="toggleTree()">◀ Tree</button>
+      <button class="ide-btn red" onclick="togglePane('right')">✕</button>
+    </div>
+    <div class="ide-body" id="ideBody">
+      <div class="ftree" id="ftree" style="width:170px;">
+        <div class="ftree-hdr">FILES<button class="ftree-btn" onclick="toggleTree()">◀</button></div>
+        <div id="treeContent"><div class="no-file" style="height:80px;"><div style="opacity:.2;font-size:18px;">📁</div><div>No files yet</div></div></div>
+      </div>
+      <div class="tree-drag" id="treeDrag"></div>
+      <div class="code-ed">
+        <div class="code-bc" id="codeBc"><span style="opacity:.3;">Select a file</span></div>
+        <div class="code-scroll" id="codeScroll">
+          <!-- line nums: grid col 1 -->
+          <div id="lnums" class="lnums" style="display:none;"></div>
+          <!-- code: grid col 2 -->
+          <pre class="cpre" id="cpre" style="display:none;"></pre>
+          <!-- placeholder spans both cols when no file selected -->
+          <div class="no-file" id="noFile" style="grid-column:1/-1;height:200px;">
+            <div style="font-size:30px;opacity:.1;">{ }</div>
+            <div>Click a file in the tree</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+</div>
+
+<!-- Floating stop -->
+<div class="stop-float" id="stopFloat" onclick="stopNow()">⏹  STOP GENERATION</div>
+
+<script>
+const API='http://localhost:8000';
+let sessId='ses-'+Date.now(), sessions=[], streaming=false, abortCtrl=null;
+let allFiles=[], activeFile=null, treeW=170, treeVisible=true;
+// pane visibility
+let paneVis={left:true,mid:true,right:false};
+// pane widths (px; mid is flex:1)
+let leftW=320, rightW=480;
+
+// ── INIT ─────────────────────────────────────────────
+async function init(){
+  await healthCheck();
+  loadSess();
+  initDrag();
+  addSampleEndpoint();  // start with a sample GET endpoint
+  setInterval(pollFiles,3000); setInterval(healthCheck,10000);
+}
+async function healthCheck(){
+  try{const r=await fetch(API+'/health');if(!r.ok)throw 0;
+    document.getElementById('sdot').style.background='var(--grn)';
+    document.getElementById('stxt').textContent='Online';}
+  catch{document.getElementById('sdot').style.background='var(--red)';
+    document.getElementById('stxt').textContent='Offline';}
+}
+
+// ── PANE TOGGLE ───────────────────────────────────────
+function togglePane(p){
+  paneVis[p]=!paneVis[p];
+  const map={left:'leftPane',mid:'midPane',right:'rightPane'};
+  const btn={left:'btnSpec',mid:'btnChat',right:'btnIDE'};
+  document.getElementById(map[p]).classList.toggle('pane-hidden',!paneVis[p]);
+  document.getElementById(btn[p]).classList.toggle('active',paneVis[p]);
+  // show/hide dividers
+  document.getElementById('dragLM').style.display=(paneVis.left&&paneVis.mid)?'block':'none';
+  document.getElementById('dragMR').style.display=(paneVis.mid&&paneVis.right)?'block':'none';
+  applyWidths();
+}
+function applyWidths(){
+  const lp=document.getElementById('leftPane');
+  const rp=document.getElementById('rightPane');
+  if(!lp.classList.contains('pane-hidden')) lp.style.width=leftW+'px';
+  if(!rp.classList.contains('pane-hidden')) rp.style.width=rightW+'px';
+}
+
+// ── DRAG TO RESIZE ────────────────────────────────────
+function initDrag(){
+  setupHDrag('dragLM',(dx)=>{leftW=Math.max(220,Math.min(600,leftW+dx));applyWidths();});
+  setupHDrag('dragMR',(dx)=>{rightW=Math.max(280,Math.min(900,rightW-dx));applyWidths();});
+  setupHDrag('treeDrag',(dx)=>{treeW=Math.max(80,Math.min(320,treeW+dx));document.getElementById('ftree').style.width=treeW+'px';});
+}
+function setupHDrag(id,onMove){
+  const el=document.getElementById(id);
+  el.addEventListener('mousedown',e=>{
+    e.preventDefault(); el.classList.add('active');
+    let lastX=e.clientX;
+    const mm=e2=>{onMove(e2.clientX-lastX);lastX=e2.clientX;};
+    const mu=()=>{el.classList.remove('active');document.removeEventListener('mousemove',mm);document.removeEventListener('mouseup',mu);};
+    document.addEventListener('mousemove',mm); document.addEventListener('mouseup',mu);
+  });
+}
+
+// ── SESSIONS ─────────────────────────────────────────
+function loadSess(){
+  const s=JSON.parse(localStorage.getItem('cda_sess')||'[]');
+  if(!s.find(x=>x.id===sessId)) s.unshift({id:sessId,label:'Session '+new Date().toLocaleTimeString()});
+  sessions=s.slice(0,10); localStorage.setItem('cda_sess',JSON.stringify(sessions));
+  renderSess();
+}
+function renderSess(){
+  const strip=document.getElementById('sessStrip');
+  strip.innerHTML='<button class="sess-new" onclick="newSession()">＋</button>';
+  sessions.forEach(s=>{
+    const p=document.createElement('div'); p.className='sess-pill'+(s.id===sessId?' active':'');
+    p.textContent=s.label; p.onclick=()=>switchSess(s.id); strip.appendChild(p);
+  });
+}
+function newSession(){
+  sessId='ses-'+Date.now();
+  sessions.unshift({id:sessId,label:'Session '+new Date().toLocaleTimeString()});
+  localStorage.setItem('cda_sess',JSON.stringify(sessions.slice(0,10)));
+  renderSess(); clearChat();
+}
+function switchSess(id){sessId=id;renderSess();clearChat();}
+
+// ── SPEC FORM HELPERS ─────────────────────────────────
+function toggleSec(id){document.getElementById('sec-'+id).classList.toggle('collapsed');}
+function toggleCB(lbl){const cb=lbl.querySelector('input');lbl.classList.toggle('on',cb.checked);}
+function selAll(on){document.querySelectorAll('#genGrid .cb-item').forEach(l=>{l.querySelector('input').checked=on;l.classList.toggle('on',on);});}
+
+// ── DYNAMIC ENDPOINTS ─────────────────────────────────
+let epCount=0;
+
+function addSampleEndpoint(){
+  // Add a sample GET all endpoint
+  epCount++;
+  const id='ep'+epCount;
+  const div=document.createElement('div'); div.className='dyn-item'; div.id=id;
+  div.innerHTML=`
+    <div class="dyn-item-header">
+      <select class="sf-sel" style="width:72px;padding:2px 4px;" onchange="updateTag(this,'${id}')">
+        <option>GET</option><option>POST</option><option>PUT</option><option>DELETE</option><option>PATCH</option>
+      </select>
+      <input class="sf-inp" style="flex:1;" placeholder="/api/v1/resources" id="${id}_path" value="/api/v1/resources"/>
+      <button class="dyn-remove" onclick="document.getElementById('${id}').remove()">✕</button>
+    </div>
+    <div class="sf-2col">
+      <div class="sf-row"><div class="sf-label">Request Body</div><input class="sf-inp" id="${id}_req" placeholder="(none for GET)"/></div>
+      <div class="sf-row"><div class="sf-label">Response</div><input class="sf-inp" id="${id}_res" placeholder="List&lt;ResourceResponse&gt;" value="List&lt;ResourceResponse&gt;"/></div>
+    </div>
+    <div class="sf-row" style="margin-top:4px;"><div class="sf-label">Description / Business Logic</div>
+      <input class="sf-inp" id="${id}_desc" placeholder="Returns all resources" value="Returns all resources (paginated)"/></div>
+    <div class="sf-row" style="margin-top:4px;"><div class="sf-label">Auth Required</div>
+      <select class="sf-sel" id="${id}_auth"><option value="yes">Yes</option><option value="no">No (public)</option></select></div>`;
+  document.getElementById('endpointList').appendChild(div);
+
+  // Add a sample POST endpoint
+  epCount++;
+  const id2='ep'+epCount;
+  const div2=document.createElement('div'); div2.className='dyn-item'; div2.id=id2;
+  div2.innerHTML=`
+    <div class="dyn-item-header">
+      <select class="sf-sel" style="width:72px;padding:2px 4px;">
+        <option>GET</option><option selected>POST</option><option>PUT</option><option>DELETE</option><option>PATCH</option>
+      </select>
+      <input class="sf-inp" style="flex:1;" placeholder="/api/v1/resources" id="${id2}_path" value="/api/v1/resources"/>
+      <button class="dyn-remove" onclick="document.getElementById('${id2}').remove()">✕</button>
+    </div>
+    <div class="sf-2col">
+      <div class="sf-row"><div class="sf-label">Request Body</div><input class="sf-inp" id="${id2}_req" placeholder="CreateResourceRequest" value="CreateResourceRequest"/></div>
+      <div class="sf-row"><div class="sf-label">Response</div><input class="sf-inp" id="${id2}_res" placeholder="ResourceResponse" value="ResourceResponse"/></div>
+    </div>
+    <div class="sf-row" style="margin-top:4px;"><div class="sf-label">Description / Business Logic</div>
+      <input class="sf-inp" id="${id2}_desc" value="Creates a new resource, validates input, returns 201"/></div>
+    <div class="sf-row" style="margin-top:4px;"><div class="sf-label">Auth Required</div>
+      <select class="sf-sel" id="${id2}_auth"><option value="yes">Yes</option><option value="no">No (public)</option></select></div>`;
+  document.getElementById('endpointList').appendChild(div2);
+}
+
+function addEndpoint(){
+  epCount++;
+  const id='ep'+epCount;
+  const div=document.createElement('div'); div.className='dyn-item'; div.id=id;
+  div.innerHTML=`
+    <div class="dyn-item-header">
+      <select class="sf-sel" style="width:72px;padding:2px 4px;" onchange="updateTag(this,'${id}')">
+        <option>GET</option><option>POST</option><option>PUT</option><option>DELETE</option><option>PATCH</option>
+      </select>
+      <input class="sf-inp" style="flex:1;" placeholder="/api/v1/payments/{id}" id="${id}_path"/>
+      <button class="dyn-remove" onclick="document.getElementById('${id}').remove()">✕</button>
+    </div>
+    <div class="sf-2col">
+      <div class="sf-row"><div class="sf-label">Request Body</div><input class="sf-inp" id="${id}_req" placeholder="CreatePaymentRequest"/></div>
+      <div class="sf-row"><div class="sf-label">Response</div><input class="sf-inp" id="${id}_res" placeholder="PaymentResponse"/></div>
+    </div>
+    <div class="sf-row" style="margin-top:4px;"><div class="sf-label">Description / Business Logic</div>
+      <input class="sf-inp" id="${id}_desc" placeholder="Validates and creates a new payment transaction"/></div>
+    <div class="sf-row" style="margin-top:4px;"><div class="sf-label">Auth Required</div>
+      <select class="sf-sel" id="${id}_auth"><option value="yes">Yes</option><option value="no">No (public)</option></select></div>`;
+  document.getElementById('endpointList').appendChild(div);
+}
+
+// ── DYNAMIC SQL ───────────────────────────────────────
+let sqlCount=0;
+function addSQL(){
+  sqlCount++;
+  const id='sql'+sqlCount;
+  const div=document.createElement('div'); div.className='dyn-item'; div.id=id;
+  div.innerHTML=`
+    <div class="dyn-item-header">
+      <span class="dyn-tag">SQL</span>
+      <input class="sf-inp" style="flex:1;" placeholder="findByAccountIdAndStatus" id="${id}_name"/>
+      <button class="dyn-remove" onclick="document.getElementById('${id}').remove()">✕</button>
+    </div>
+    <div class="sf-row"><div class="sf-label">Query / JPQL</div>
+      <textarea class="sf-ta" id="${id}_query" style="min-height:44px;" placeholder="SELECT p FROM Payment p WHERE p.fromAccountId = :accountId AND p.status = :status ORDER BY p.createdAt DESC"></textarea></div>
+    <div class="sf-row" style="margin-top:4px;"><div class="sf-label">Return type</div>
+      <input class="sf-inp" id="${id}_ret" placeholder="List&lt;Payment&gt;"/></div>`;
+  document.getElementById('sqlList').appendChild(div);
+}
+
+// ── BUILD SPEC PROMPT ─────────────────────────────────
+function collectSpec(){
+  const g=id=>document.getElementById(id)?.value?.trim()||'';
+  const genOpts=[...document.querySelectorAll('#genGrid input:checked')].map(c=>c.value);
+
+  // Endpoints
+  const eps=[]; document.querySelectorAll('#endpointList .dyn-item').forEach(el=>{
+    const id=el.id;
+    const method=el.querySelector('select')?.value||'GET';
+    const path=g(id+'_path'); if(!path) return;
+    eps.push(`${method} ${path} | req:${g(id+'_req')||'none'} | res:${g(id+'_res')||'none'} | auth:${g(id+'_auth')} | ${g(id+'_desc')}`);
+  });
+  // If no endpoints provided — stop and ask user instead of guessing
+  if(eps.length===0){
+    // Check if swagger spec is provided as alternative
+    const swaggerContent = document.getElementById('swaggerPaste').value.trim();
+    if(!swaggerContent){
+      alert('Please add at least one endpoint in the REST Endpoints section, or upload a Swagger spec.\n\nDEV will not generate CRUD endpoints without your input.');
+      return null;
+    }
+  }
+
+  // SQLs
+  const sqls=[]; document.querySelectorAll('#sqlList .dyn-item').forEach(el=>{
+    const id=el.id;
+    const name=g(id+'_name'); if(!name) return;
+    sqls.push(`${name}: ${g(id+'_query')} → returns ${g(id+'_ret')||'?'}`);
+  });
+
+  const liquibaseVal=g('selLiquibase');
+  const swaggerVal=g('selSwagger');
+
+  return `
+=== CHASE DEV ASSOCIATE — PROJECT SPECIFICATION ===
+
+SERVICE NAME: ${g('projName')||'my-service'}
+LANGUAGE: ${g('selLang')}
+FRAMEWORK: ${g('selFW')}
+BASE PACKAGE: ${g('basePkg')||'com.jpmc'}
+CONTAINERIZATION: ${g('selContainer')}
+EVENT STREAMING: ${g('selEvents')}
+DESCRIPTION: ${g('projDesc')||'(no description)'}
+
+--- DATABASE ---
+TYPE: ${g('selDB')}
+MIGRATIONS: ${liquibaseVal==='yes'?'Liquibase (include changelog XML + SQL scripts in db/changelog/)':liquibaseVal==='flyway'?'Flyway (include V1__init.sql migration)':'None'}
+SCHEMA NOTES: ${g('dbSchema')||'(none)'}
+
+--- ENTITIES & DTOs ---
+ENTITIES: ${g('entitiesSpec')||'(none specified)'}
+REQUEST DTOs: ${g('requestDTOs')||'(none specified)'}
+RESPONSE DTOs: ${g('responseDTOs')||'(none specified)'}
+
+--- REST ENDPOINTS (implement EXACTLY these, nothing extra) ---
+${eps.length?eps.join('\n'):'(no endpoints specified)'}
+
+--- CUSTOM SQL / QUERIES ---
+${sqls.length?sqls.join('\n'):'(use Spring Data derived queries only)'}
+
+--- SECURITY ---
+AUTH TYPE: ${g('selAuth')}
+PROTECTED: ${g('secEndpoints')||'all'}
+ROLES/SCOPES: ${g('secRoles')||'(default)'}
+
+--- EXCEPTION HANDLING ---
+CUSTOM EXCEPTIONS: ${g('customExceptions')||'(standard: NotFoundException 404, ValidationException 400)'}
+ERROR FORMAT: ${g('selErrFormat')}
+
+--- SWAGGER / OPENAPI ---
+${swaggerVal==='yes'?`Include springdoc-openapi-ui dependency, configure SwaggerConfig.java, annotate all controllers with @Operation/@ApiResponse/@Tag.
+Title: ${g('swaggerTitle')||g('projName')||'Service API'} | Version: ${g('swaggerVersion')||'v1'} | Contact: ${g('swaggerContact')||'JPMC Team'}
+Swagger UI path: /swagger-ui.html  OpenAPI JSON: /v3/api-docs`:swaggerVal==='annotations'?'Include @Operation annotations on all endpoints but no Swagger UI dependency.':'No Swagger.'}
+
+--- LIQUIBASE DETAILS ---
+${liquibaseVal==='yes'?`Generate:
+1. src/main/resources/db/changelog/db.changelog-master.xml (master file)
+2. src/main/resources/db/changelog/changes/V001__create_initial_schema.sql (based on entities above)
+3. LiquibaseConfig.java if custom datasource needed
+4. Add liquibase-core dependency to pom.xml`:'(no Liquibase)'}
+
+--- GENERATE ONLY THESE COMPONENTS ---
+${genOpts.join(', ')}
+
+--- ADDITIONAL NOTES ---
+${g('addNotes')||'(none)'}
+
+=== INSTRUCTIONS FOR DEV ===
+1. Search Confluence first if any relevant docs exist for this service
+2. Generate EXACTLY the endpoints listed above — no extra endpoints
+3. Generate EXACTLY the components listed in GENERATE ONLY — nothing else
+4. Follow JPMC standards: X-Correlation-ID header, structured JSON logging, Actuator endpoints
+5. Write every file to disk via write_code_file immediately after generating it
+6. Do NOT ask clarifying questions — implement based on this spec
+`.trim();
+}
+
+function sendSpec(){
+  const spec=collectSpec();
+  if(!spec) return;  // user was shown an alert — abort
+  document.getElementById('msgInput').value=spec;
+  sendMsg();
+  // open IDE if not open
+  if(!paneVis.right){togglePane('right');}
+}
+// ── SWAGGER IMPORT ────────────────────────────────────
+function loadSwaggerFile(input){
+  const file = input.files[0]; if(!file) return;
+  const reader = new FileReader();
+  reader.onload = e => {
+    document.getElementById('swaggerPaste').value = e.target.result;
+    // Auto-fill project name from filename
+    const name = file.name.replace(/\.(json|yaml|yml)$/i,'').replace(/[-_]/g,' ').trim();
+    if(!document.getElementById('projName').value)
+      document.getElementById('projName').value = name.toLowerCase().replace(/ /g,'-');
+  };
+  reader.readAsText(file);
+}
+
+function generateFromSwagger(){
+  const raw = document.getElementById('swaggerPaste').value.trim();
+  if(!raw){ alert('Please upload or paste a Swagger/OpenAPI spec first.'); return; }
+
+  // Try to parse to extract metadata for auto-filling the form
+  try {
+    let spec;
+    if(raw.trim().startsWith('{')) {
+      spec = JSON.parse(raw);
+    } else {
+      // Basic YAML title extraction (no full YAML parser needed)
+      const titleMatch = raw.match(/title:\s*(.+)/);
+      const versionMatch = raw.match(/version:\s*(.+)/);
+      spec = { info: {
+        title: titleMatch ? titleMatch[1].trim() : '',
+        version: versionMatch ? versionMatch[1].trim() : 'v1'
+      }};
+    }
+    const info = spec.info || {};
+    if(info.title && !document.getElementById('projName').value)
+      document.getElementById('projName').value = info.title.toLowerCase().replace(/\s+/g,'-');
+    if(info.version && !document.getElementById('swaggerVersion').value)
+      document.getElementById('swaggerVersion').value = info.version;
+    if(info.title && !document.getElementById('swaggerTitle').value)
+      document.getElementById('swaggerTitle').value = info.title;
+  } catch(e) { /* parsing failed — still proceed */ }
+
+  const projName = document.getElementById('projName').value || 'generated-service';
+  const lang     = document.getElementById('selLang').value;
+  const fw       = document.getElementById('selFW').value;
+  const container= document.getElementById('selContainer').value;
+  const db       = document.getElementById('selDB').value;
+  const liquibase= document.getElementById('selLiquibase').value;
+  const swagger  = document.getElementById('selSwagger').value;
+  const basePkg  = document.getElementById('basePkg').value || 'com.jpmc';
+  const genOpts  = [...document.querySelectorAll('#genGrid input:checked')].map(c=>c.value).join(', ');
+  const notes    = document.getElementById('addNotes').value.trim();
+
+  const prompt = `=== GENERATE SERVICE FROM SWAGGER/OPENAPI SPEC ===
+
+SERVICE NAME: ${projName}
+LANGUAGE: ${lang}
+FRAMEWORK: ${fw}
+BASE PACKAGE: ${basePkg}
+CONTAINERIZATION: ${container}
+DATABASE: ${db}
+MIGRATIONS: ${liquibase === 'yes' ? 'Liquibase' : liquibase === 'flyway' ? 'Flyway' : 'None'}
+SWAGGER UI: ${swagger === 'yes' ? 'Yes - springdoc-openapi' : 'No'}
+GENERATE: ${genOpts}
+
+=== SWAGGER / OPENAPI SPECIFICATION ===
+${raw}
+
+=== INSTRUCTIONS ===
+1. Parse the above OpenAPI/Swagger spec completely
+2. Generate a ${lang}/${fw} service that implements EVERY endpoint defined in the spec
+3. For each endpoint: create Controller method, Service interface + impl, Request/Response DTOs matching the spec schemas
+4. Generate Repository/DAO layer based on the data models in the spec
+5. Generate GlobalExceptionHandler for all error responses defined in the spec
+6. If spec has security schemes, implement SecurityConfig accordingly
+7. Write springdoc-openapi annotations on every controller method matching the spec exactly
+8. Follow JPMC standards: X-Correlation-ID, structured logging, Actuator endpoints
+9. Write every file to disk immediately via write_code_file
+${notes ? '10. Additional notes: ' + notes : ''}
+
+Do NOT deviate from the spec. Every path, method, request body, and response defined in the spec must be implemented.`;
+
+  document.getElementById('msgInput').value = prompt;
+  sendMsg();
+  if(!paneVis.right) togglePane('right');
+}
+
+function clearSpec(){
+  ['projName','basePkg','projDesc','dbSchema','entitiesSpec','requestDTOs','responseDTOs',
+   'secEndpoints','secRoles','customExceptions','addNotes','swaggerTitle','swaggerVersion','swaggerContact']
+  .forEach(id=>{const el=document.getElementById(id);if(el)el.value='';});
+  document.getElementById('endpointList').innerHTML='';
+  document.getElementById('sqlList').innerHTML='';
+  epCount=0; sqlCount=0;
+  addEndpoint(); addEndpoint();
+}
+
+// ── MESSAGING ─────────────────────────────────────────
+function handleKey(e){if(e.key==='Enter'&&!e.shiftKey){e.preventDefault();sendMsg();}}
+function autoR(el){el.style.height='auto';el.style.height=Math.min(el.scrollHeight,140)+'px';}
+function sq(t){document.getElementById('msgInput').value=t;sendMsg();}
+function clearChat(){
+  document.getElementById('messages').innerHTML=''; showWelcome();
+}
+function showWelcome(){
+  const w=document.createElement('div');w.className='welcome';w.id='welcome';
+  w.innerHTML='<div class="welcome-icon">🏦</div><h2>Chase Dev Associate</h2><p>Fill the Spec panel and click ⚡ Generate.</p>';
+  document.getElementById('messages').appendChild(w);
+}
+
+async function sendMsg(){
+  const inp=document.getElementById('msgInput');
+  const text=inp.value.trim(); if(!text||streaming) return;
+  const w=document.getElementById('welcome'); if(w)w.remove();
+  inp.value=''; autoR(inp);
+  streaming=true;
+  document.getElementById('sendBtn').disabled=true;
+  document.getElementById('stopBtn').style.display='block';
+  document.getElementById('stopFloat').classList.add('on');
+  appendUser(text);
+  const agEl=appendAgent();
+  abortCtrl=new AbortController();
+  try{
+    const resp=await fetch(API+'/chat/stream',{
+      method:'POST',signal:abortCtrl.signal,
+      headers:{'Content-Type':'application/json'},
+      body:JSON.stringify({message:text,session_id:sessId})
+    });
+    const ts=agEl.querySelector('.tool-strip');
+    const bd=agEl.querySelector('.msg-body');
+    let acc='';
+    const reader=resp.body.getReader(); const dec=new TextDecoder();
+    while(true){
+      const{value,done}=await reader.read(); if(done) break;
+      for(const line of dec.decode(value).split('\n').filter(l=>l.startsWith('data: '))){
+        try{
+          const{type,data}=JSON.parse(line.slice(6));
+          if(type==='tool'){
+            ts.style.display='flex';
+            const d=document.createElement('div');d.className='tool-line';
+            d.innerHTML=`<span class="ticon">⚙</span><span>${esc(data)}</span>`;
+            ts.appendChild(d);
+          }else if(type==='token'){acc+=data;bd.innerHTML=md(acc);}
+          else if(type==='warning'){
+            const wb=document.createElement('div');wb.className='warn-bar';
+            wb.textContent='⏸ Generation paused — DEV will explain and you can ask to continue';
+            agEl.insertBefore(wb,bd);
+          }else if(type==='error'){bd.innerHTML=`<span style="color:var(--red)">Error: ${esc(data)}</span>`;}
+        }catch{}
+      }
+      scrollBot();
+    }
+  }catch(e){
+    const bd=agEl.querySelector('.msg-body');
+    if(e.name==='AbortError') bd.innerHTML+='<br><span style="color:var(--tx3);font-size:9px;">— stopped by user —</span>';
+    else bd.innerHTML=`<span style="color:var(--red)">Connection error: ${e.message}</span>`;
+  }
+  streaming=false; abortCtrl=null;
+  document.getElementById('sendBtn').disabled=false;
+  document.getElementById('stopBtn').style.display='none';
+  document.getElementById('stopFloat').classList.remove('on');
+  scrollBot(); await pollFiles();
+}
+
+function stopNow(){
+  if(abortCtrl){abortCtrl.abort();abortCtrl=null;}
+  streaming=false;
+  document.getElementById('sendBtn').disabled=false;
+  document.getElementById('stopBtn').style.display='none';
+  document.getElementById('stopFloat').classList.remove('on');
+}
+
+function appendUser(text){
+  const m=document.getElementById('messages');
+  const el=document.createElement('div');el.className='msg';
+  el.innerHTML=`<div class="msg-hdr"><div class="av av-u">U</div><span class="msg-name">YOU</span><span class="msg-time">${now()}</span></div>
+    <div class="msg-body user">${esc(text).replace(/\n/g,'<br>')}</div>`;
+  m.appendChild(el);scrollBot();
+}
+function appendAgent(){
+  const m=document.getElementById('messages');
+  const el=document.createElement('div');el.className='msg';
+  el.innerHTML=`<div class="msg-hdr"><div class="av av-a">D</div><span class="msg-name">DEV</span><span class="msg-time">${now()}</span></div>
+    <div class="tool-strip" style="display:none;"></div>
+    <div class="msg-body agent"><div class="typing"><div class="tdots"><div class="td"></div><div class="td"></div><div class="td"></div></div>
+    <span style="font-size:9px;color:var(--tx3);margin-left:5px;">Thinking...</span></div></div>`;
+  m.appendChild(el);scrollBot();return el;
+}
+
+// ── FILE TREE & CODE VIEWER ───────────────────────────
+async function pollFiles(){
+  try{
+    const r=await fetch(API+'/files');const{files}=await r.json();
+    allFiles=files||[];
+    if(allFiles.length&&!paneVis.right) togglePane('right');
+    renderTree(allFiles);
+  }catch{}
+}
+function renderTree(files){
+  const tc=document.getElementById('treeContent');
+  if(!files.length){tc.innerHTML='<div class="no-file" style="height:80px;"><div style="opacity:.2;font-size:16px;">📁</div><div>No files</div></div>';return;}
+  const tree={};
+  files.forEach(f=>{const p=f.path.split('/');let n=tree;
+    p.forEach((s,i)=>{if(!n[s])n[s]=i===p.length-1?null:{};n=n[s]||{};});});
+  tc.innerHTML=renderNode(tree,'');
+  document.querySelectorAll('.tf').forEach(f=>f.classList.add('open'));
+}
+function dcls(ext){return{java:'dj',py:'dp',xml:'dx',yml:'dy',yaml:'dy',md:'dm',sh:'ds',dockerfile:'ds'}[ext]||'dd';}
+function renderNode(node,base){
+  return Object.entries(node).map(([n,ch])=>{
+    const path=base?base+'/'+n:n;
+    if(ch===null){const ext=n.split('.').pop().toLowerCase();
+      return `<div class="tfile${path===activeFile?' on':''}" onclick="viewFile('${path}','${n}')" title="${path}"><div class="tdot ${dcls(ext)}"></div><span>${n}</span></div>`;}
+    return `<div class="tf open"><div class="tf-flabel" onclick="this.parentElement.classList.toggle('open')"><span class="tf-arr">▶</span><span>${n}</span></div><div class="tf-ch">${renderNode(ch,path)}</div></div>`;
+  }).join('');
+}
+async function viewFile(path,name){
+  try{
+    const r=await fetch(`${API}/files/read?path=${encodeURIComponent(path)}`);
+    const{content}=await r.json();
+    activeFile=path;renderTree(allFiles);
+    const parts=path.split('/');
+    const fold=parts.slice(0,-1).map(p=>`<span style="color:var(--tx2);">${esc(p)}</span>`).join('<span style="color:var(--tx3);margin:0 2px;">/</span>');
+    const sep=fold?'<span style="color:var(--tx3);margin:0 2px;">/</span>':'';
+    document.getElementById('codeBc').innerHTML=
+      `${fold}${sep}<span style="color:var(--acc);font-weight:600;">${esc(parts[parts.length-1])}</span>
+       <div class="bc-sp"></div><div class="bc-btns">
+         <button class="bc-btn" onclick="copyCode()">⎘ Copy</button>
+         <button class="bc-btn" onclick="dlFile('${esc(path)}','${esc(name)}')">⬇ Save</button>
+       </div>`;
+    const lines=content.split('\n');
+    const ln=document.getElementById('lnums');
+    ln.textContent=lines.map((_,i)=>i+1).join('\n');
+    ln.style.display='block';
+    // hide placeholder
+    const nf=document.getElementById('noFile');
+    nf.style.display='none';
+    const cp=document.getElementById('cpre');
+    cp.textContent=content;
+    cp.style.display='block';
+  }catch(e){alert('Cannot load file: '+e.message);}
+}
+function copyCode(){
+  navigator.clipboard.writeText(document.getElementById('cpre').textContent).then(()=>{
+    const b=event.target;b.textContent='✓';setTimeout(()=>b.textContent='⎘ Copy',1500);});
+}
+function dlFile(path,name){
+  const a=document.createElement('a');
+  a.href=URL.createObjectURL(new Blob([document.getElementById('cpre').textContent],{type:'text/plain'}));
+  a.download=name;a.click();
+}
+async function dlAll(){
+  if(!allFiles.length){alert('No files yet.');return;}
+  if(!window.JSZip){await new Promise((res,rej)=>{const s=document.createElement('script');
+    s.src='https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js';
+    s.onload=res;s.onerror=rej;document.head.appendChild(s);});}
+  const zip=new JSZip();
+  for(const f of allFiles){try{const r=await fetch(`${API}/files/read?path=${encodeURIComponent(f.path)}`);
+    const{content}=await r.json();zip.file(f.path,content);}catch{}}
+  const blob=await zip.generateAsync({type:'blob'});
+  const a=document.createElement('a');a.href=URL.createObjectURL(blob);
+  a.download='cda-project.zip';a.click();
+}
+function toggleTree(){
+  treeVisible=!treeVisible;
+  const ft=document.getElementById('ftree');
+  const td=document.getElementById('treeDrag');
+  ft.style.width=treeVisible?treeW+'px':'0';
+  ft.style.overflow=treeVisible?'auto':'hidden';
+  td.style.display=treeVisible?'block':'none';
+  document.getElementById('treeBtn').textContent=treeVisible?'◀ Tree':'▶ Tree';
+}
+
+// ── HELPERS ───────────────────────────────────────────
+function cap(s){return s?s.charAt(0).toUpperCase()+s.slice(1):'';}
+function scrollBot(){const m=document.getElementById('messages');m.scrollTop=m.scrollHeight;}
+function now(){return new Date().toLocaleTimeString([],{hour:'2-digit',minute:'2-digit'});}
+function esc(t){return String(t).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');}
+function md(t){
+  return t.replace(/```(\w+)?\n([\s\S]*?)```/g,(_,l,c)=>`<pre><code>${esc(c.trim())}</code></pre>`)
+    .replace(/`([^`]+)`/g,'<code>$1</code>').replace(/\*\*(.+?)\*\*/g,'<strong>$1</strong>')
+    .replace(/### (.+)/g,'<h3>$1</h3>').replace(/## (.+)/g,'<h3>$1</h3>')
+    .replace(/^[•\-] (.+)/gm,'<li>$1</li>').replace(/^\d+\. (.+)/gm,'<li>$1</li>')
+    .replace(/---/g,'<hr>').replace(/\n\n/g,'<br><br>').replace(/\n/g,'<br>');
+}
+init();
+</script>
+</body>
+</html>

@@ -29,6 +29,13 @@ from tools.code_tools import (
     list_generated_files, read_generated_file,
     validate_java_file, validate_pom_xml,
     run_maven_build, start_and_verify_app, write_maven_settings,
+    auto_fix_pom_xml, auto_fix_java_file,
+    scan_existing_project, patch_existing_file,
+    snapshot_project, list_snapshots, restore_snapshot,
+    snapshot_project, list_snapshots, restore_snapshot,
+    scan_existing_project, patch_existing_file,
+    snapshot_project, list_snapshots, restore_snapshot,
+    snapshot_project, list_snapshots, restore_snapshot,
 )
 from tools.project_tools import (
     create_project_with_options, learn_chase_framework,
@@ -110,6 +117,22 @@ When the user provides a Swagger/OpenAPI spec (JSON or YAML), you MUST:
 3. Generate each file and write it to disk immediately
 4. End with file summary + build/run instructions
 
+## Update Mode — Modifying Existing Projects
+When the user asks to ADD or UPDATE something in a project that was already generated:
+1. Call scan_existing_project FIRST to understand what already exists
+2. NEVER duplicate existing classes — add to them or create new ones alongside
+3. Use read_generated_file to read the specific file before modifying it
+4. Use patch_existing_file (not write_code_file) for existing files — pass the COMPLETE updated content
+5. Use write_code_file only for brand new files being added
+
+Common update scenarios:
+- "Add Kafka" → add spring-kafka to pom.xml, create KafkaConfig.java, KafkaProducer.java,
+  KafkaConsumer.java, update application.yml with kafka broker settings [[5]]
+- "Add new endpoint" → read the relevant controller, add the new method, patch it back
+- "Add new entity/DTO" → create new file alongside existing ones, update repository + service
+- "Add feature X" → scan first, understand gaps, add only what's missing
+6. After patching, run auto_fix_java_file then run_maven_build to verify nothing broke [[6]]
+
 ## Tone
 Senior JPMC engineer. Precise, no fluff.
 """
@@ -144,7 +167,7 @@ def build_agent() -> AgentExecutor:
         verbose=True,
         max_iterations=60,               # raised from 30
         max_execution_time=600,          # 10 min hard timeout
-        early_stopping_method="generate", # on limit: generate final answer instead of dying
+        early_stopping_method="force",    # only valid value for tool-calling agents
         handle_parsing_errors=True,
         return_intermediate_steps=True,
     )

@@ -623,6 +623,12 @@ textarea::placeholder{color:var(--tx3);}
           <span class="chip" onclick="sq('Search Confluence for Payment API spec and implement it')">🔍 From Confluence</span>
           <span class="chip" onclick="sq('Browse account-service repo and learn JPMC patterns')">🧠 Learn from Bitbucket</span>
           <span class="chip" onclick="sq('Show me all JPMC frameworks you have learned')">📚 Knowledge Base</span>
+          <span class="chip" onclick="sq('List all saved snapshots of my generated projects')">🕐 Version History</span>
+          <span class="chip" onclick="promptUpdate('rollback')">↩ Rollback</span>
+          <span class="chip" onclick="promptUpdate('scan')">🔎 Scan Existing Project</span>
+          <span class="chip" onclick="promptUpdate('kafka')">📨 Add Kafka</span>
+          <span class="chip" onclick="promptUpdate('endpoint')">➕ Add Endpoint</span>
+          <span class="chip" onclick="promptUpdate('security')">🔐 Add Security</span>
         </div>
       </div>
     </div>
@@ -644,6 +650,7 @@ textarea::placeholder{color:var(--tx3);}
     <div class="ide-bar">
       <span class="ide-title">Explorer</span>
       <div class="ide-sp"></div>
+      <button class="ide-btn" onclick="sq('List all snapshots')">🕐 History</button>
       <button class="ide-btn" onclick="dlAll()">⬇ All</button>
       <button class="ide-btn" id="treeBtn" onclick="toggleTree()">◀ Tree</button>
       <button class="ide-btn red" onclick="togglePane('right')">✕</button>
@@ -686,6 +693,20 @@ let paneVis={left:true,mid:true,right:false};
 let leftW=320, rightW=480;
 
 // ── INIT ─────────────────────────────────────────────
+function promptUpdate(type) {
+  const projName = document.getElementById('projName').value.trim() || 'my-service';
+  const prompts = {
+    kafka:    `Scan the existing project "${projName}" and add Apache Kafka integration: KafkaConfig.java, a KafkaProducer service, a KafkaConsumer with @KafkaListener, update application.yml with kafka broker settings, add spring-kafka to pom.xml. Do not touch any existing files unless adding Kafka-specific changes.`,
+    endpoint: `Scan the existing project "${projName}" and add a new REST endpoint. Ask me what the endpoint should do before implementing.`,
+    entity:   `Scan the existing project "${projName}" and add a new entity. Ask me for the entity name and fields before implementing.`,
+    security: `Scan the existing project "${projName}" and add Spring Security with OAuth2 JWT: SecurityConfig.java, JwtAuthFilter.java, update pom.xml with spring-boot-starter-security and oauth2-resource-server. Do not modify existing business logic.`,
+    rollback: `List all saved snapshots so I can choose which version to restore. Then ask me which snapshot ID to roll back to.`,
+    scan:     `Scan the existing project "${projName}" and give me a complete inventory of what has been implemented so far — controllers, services, repositories, entities, DTOs, endpoints, config, and what is still missing.`,
+  };
+  document.getElementById('msgInput').value = prompts[type] || '';
+  sendMsg();
+}
+
 async function init(){
   await healthCheck();
   loadSess();

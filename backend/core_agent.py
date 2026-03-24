@@ -29,7 +29,6 @@ from tools.code_tools import (
     list_generated_files, read_generated_file,
     validate_java_file, validate_pom_xml,
     run_maven_build, start_and_verify_app, write_maven_settings,
-    run_maven_build, start_and_verify_app, write_maven_settings,
 )
 from tools.project_tools import (
     create_project_with_options, learn_chase_framework,
@@ -122,7 +121,6 @@ ALL_TOOLS = [
     bitbucket_list_repos, bitbucket_browse_repo, bitbucket_read_file, bitbucket_search_code,
     write_code_file, create_spring_boot_scaffold, list_generated_files, read_generated_file,
     validate_java_file, validate_pom_xml,
-    run_maven_build, start_and_verify_app, write_maven_settings,
     run_maven_build, start_and_verify_app, write_maven_settings,
     create_project_with_options, learn_chase_framework,
     learn_project_structure, remember_framework_pattern, recall_framework_knowledge,

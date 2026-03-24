@@ -397,6 +397,37 @@ textarea::placeholder{color:var(--tx3);}
         </div>
       </div>
 
+      <!-- Maven / Artifact Repository -->
+      <div class="sf-section" id="sec-maven">
+        <div class="sf-title" onclick="toggleSec('maven')">Maven Artifact Repository</div>
+        <div class="sf-body">
+          <div style="font-size:9px;color:var(--amb);margin-bottom:6px;padding:5px 8px;border-radius:4px;background:rgba(245,166,35,.08);border:1px solid rgba(245,166,35,.2);">
+            Set your company Nexus/Artifactory URL here before generating. Leave blank to use Maven Central.
+          </div>
+          <div class="sf-row"><div class="sf-label">Repository URL</div>
+            <input class="sf-inp" id="mavenRepoUrl" placeholder="https://nexus.yourcompany.com/repository/maven-public/"/></div>
+          <div class="sf-2col">
+            <div class="sf-row"><div class="sf-label">Repository ID</div>
+              <input class="sf-inp" id="mavenRepoId" placeholder="company-nexus"/></div>
+            <div class="sf-row"><div class="sf-label">Mirror Of</div>
+              <select class="sf-sel" id="mavenMirrorOf">
+                <option value="*">All repos (*)</option>
+                <option value="central">Maven Central only</option>
+                <option value="external:*">All external repos</option>
+              </select></div>
+          </div>
+          <div class="sf-2col">
+            <div class="sf-row"><div class="sf-label">Username (optional)</div>
+              <input class="sf-inp" id="mavenUser" placeholder="your-username"/></div>
+            <div class="sf-row"><div class="sf-label">Password / Token (optional)</div>
+              <input class="sf-inp" type="password" id="mavenPass" placeholder="••••••"/></div>
+          </div>
+          <div style="font-size:9px;color:var(--tx3);margin-top:4px;">
+            If set, DEV writes ~/.m2/settings.xml before running mvn commands.
+          </div>
+        </div>
+      </div>
+
       <!-- Swagger Import -->
       <div class="sf-section" id="sec-swaggerimport">
         <div class="sf-title" onclick="toggleSec('swaggerimport')">Import Swagger / OpenAPI Spec</div>
@@ -907,6 +938,14 @@ ${liquibaseVal==='yes'?`Generate:
 
 --- GENERATE ONLY THESE COMPONENTS ---
 ${genOpts.join(', ')}
+
+--- MAVEN ARTIFACT REPOSITORY ---
+${g('mavenRepoUrl')?`REPO URL: ${g('mavenRepoUrl')}
+REPO ID: ${g('mavenRepoId')||'company-nexus'}
+MIRROR OF: ${g('mavenMirrorOf')||'*'}
+USERNAME: ${g('mavenUser')||'(none)'}
+PASSWORD: ${g('mavenPass')?'(provided)':'(none)'}
+ACTION: Call write_maven_settings tool with these values BEFORE running any mvn commands`:'(none — use Maven Central)'}
 
 --- ADDITIONAL NOTES ---
 ${g('addNotes')||'(none)'}

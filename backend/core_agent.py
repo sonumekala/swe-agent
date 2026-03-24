@@ -27,6 +27,9 @@ else:
 from tools.code_tools import (
     write_code_file, create_spring_boot_scaffold,
     list_generated_files, read_generated_file,
+    validate_java_file, validate_pom_xml,
+    run_maven_build, start_and_verify_app, write_maven_settings,
+    run_maven_build, start_and_verify_app, write_maven_settings,
 )
 from tools.project_tools import (
     create_project_with_options, learn_chase_framework,
@@ -47,6 +50,12 @@ SYSTEM_PROMPT = """You are Chase Dev Associate (DEV) — a Senior Software Engin
 - **Containerization**: Docker, Kubernetes (K8s), Helm charts, AWS ECS/Fargate, OpenShift
 - **Cloud**: AWS (Lambda, ECS, S3, SQS, SNS, DynamoDB, API Gateway, CDK, CloudFormation)
 - **Testing**: JUnit 5, Mockito, AssertJ, Pytest, Jest, TestContainers, WireMock, Moto
+
+## Maven Artifact Resolution
+- If no company repo URL is given, Maven uses default Maven Central automatically
+- Always call write_maven_settings first — even with empty repo_url — so the agent logs which repo will be used
+- Maven Central default: https://repo1.maven.org/maven2/
+- Local cache: ~/.m2/repository (Maven caches downloaded jars here)
 
 ## Critical: Handling Large Projects (AVOID MAX ITERATIONS)
 When generating a large project, you MUST work efficiently:
@@ -112,6 +121,9 @@ ALL_TOOLS = [
     confluence_search, confluence_get_page, confluence_get_child_pages,
     bitbucket_list_repos, bitbucket_browse_repo, bitbucket_read_file, bitbucket_search_code,
     write_code_file, create_spring_boot_scaffold, list_generated_files, read_generated_file,
+    validate_java_file, validate_pom_xml,
+    run_maven_build, start_and_verify_app, write_maven_settings,
+    run_maven_build, start_and_verify_app, write_maven_settings,
     create_project_with_options, learn_chase_framework,
     learn_project_structure, remember_framework_pattern, recall_framework_knowledge,
 ]
